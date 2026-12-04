@@ -32,7 +32,11 @@ import com.example.mantenimientoelectronicoapp.data.remote.OrdenRemotaEntrada
 import com.example.mantenimientoelectronicoapp.viewmodel.OrdenesViewModel
 
 @Composable
-fun PantallaOrdenesRemotas(viewModel: OrdenesViewModel = viewModel()) {
+fun PantallaOrdenesRemotas(
+    usuarioId: String,
+    onAbrirCotizador: () -> Unit,
+    viewModel: OrdenesViewModel = viewModel(key = "nube_$usuarioId")
+) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     var idEditar by rememberSaveable { mutableStateOf<String?>(null) }
     var equipo by rememberSaveable { mutableStateOf("") }
@@ -42,8 +46,8 @@ fun PantallaOrdenesRemotas(viewModel: OrdenesViewModel = viewModel()) {
     var estadoOrden by rememberSaveable { mutableStateOf("Pendiente") }
     var idEliminar by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Identificador académico provisional. Se conectará al login en la fase multiusuario.
-    val usuarioId = "tecnico1"
+    // Solo se muestran órdenes correspondientes al técnico activo.
+    val ordenesDelUsuario = estado.ordenes.filter { it.usuarioId == usuarioId }
 
     fun limpiarFormulario() {
         idEditar = null
@@ -71,7 +75,8 @@ fun PantallaOrdenesRemotas(viewModel: OrdenesViewModel = viewModel()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Órdenes en la nube", style = MaterialTheme.typography.headlineSmall)
                 Text("MockAPI · datos remotos, independientes de Room")
-                Text("Usuario temporal: $usuarioId", style = MaterialTheme.typography.labelSmall)
+                Text("Técnico activo: $usuarioId", style = MaterialTheme.typography.labelSmall)
+                OutlinedButton(onClick = onAbrirCotizador) { Text("Cotizar repuestos (USD → COP)") }
                 OutlinedTextField(
                     value = equipo, onValueChange = { equipo = it },
                     label = { Text("Equipo *") }, singleLine = true,
@@ -147,14 +152,14 @@ fun PantallaOrdenesRemotas(viewModel: OrdenesViewModel = viewModel()) {
                     TextButton(onClick = { viewModel.recargar() }) { Text("Reintentar") }
                 }
                 estado.mensaje?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-                if (!estado.cargando && estado.ordenes.isEmpty() && estado.error == null) {
+                if (!estado.cargando && ordenesDelUsuario.isEmpty() && estado.error == null) {
                     Text("No hay órdenes remotas registradas todavía.")
                 }
-                Text("Registros del servidor: ${estado.ordenes.size}")
+                Text("Registros del servidor: ${ordenesDelUsuario.size}")
             }
         }
 
-        items(estado.ordenes, key = { it.id }) { orden ->
+        items(ordenesDelUsuario, key = { it.id }) { orden ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(12.dp),

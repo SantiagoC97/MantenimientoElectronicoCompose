@@ -1,6 +1,9 @@
 
 package com.example.mantenimientoelectronicoapp
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -9,11 +12,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -25,11 +32,14 @@ import com.example.mantenimientoelectronicoapp.data.local.EquipoEntity
 import com.example.mantenimientoelectronicoapp.data.local.MantenimientoEntity
 import com.example.mantenimientoelectronicoapp.screens.PantallaEquipos
 import com.example.mantenimientoelectronicoapp.screens.PantallaInicio
+import com.example.mantenimientoelectronicoapp.screens.PantallaLogin
+import com.example.mantenimientoelectronicoapp.screens.PantallaOrdenesRemotas
+import com.example.mantenimientoelectronicoapp.screens.PantallaCotizador
 import com.example.mantenimientoelectronicoapp.screens.PantallaRegistrarMantenimiento
 import com.example.mantenimientoelectronicoapp.screens.PantallaSolicitudes
 import com.example.mantenimientoelectronicoapp.viewmodel.MantenimientoViewModel
+import com.example.mantenimientoelectronicoapp.viewmodel.SesionViewModel
 import kotlinx.coroutines.launch
-import com.example.mantenimientoelectronicoapp.screens.PantallaOrdenesRemotas
 
 private data class Destino(
     val ruta: String,
@@ -47,6 +57,31 @@ private val destinos = listOf(
 
 @Composable
 fun AppNavigation() {
+    val sesionViewModel: SesionViewModel = viewModel()
+    val usuarioActual by sesionViewModel.usuarioActivo.collectAsStateWithLifecycle()
+
+    if (usuarioActual == null) {
+        PantallaLogin(onEntrar = { usuario, clave ->
+            sesionViewModel.iniciarSesion(usuario, clave)
+        })
+    } else {
+        val identificador = usuarioActual!!
+        // Al cambiar de usuario se crea una nueva navegación y se limpian
+        // formularios, selecciones y estados visuales de la sesión anterior.
+        key(identificador) {
+            ContenidoAutenticado(
+                usuarioId = identificador,
+                onCerrarSesion = { sesionViewModel.cerrarSesion() }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ContenidoAutenticado(
+    usuarioId: String,
+    onCerrarSesion: () -> Unit
+) {
 
     // ViewModel conectado al Repository y a Room
     val mantenimientoViewModel: MantenimientoViewModel = viewModel(
@@ -98,6 +133,16 @@ fun AppNavigation() {
     }
 
     Scaffold(
+        topBar = {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Técnico: $usuarioId", style = MaterialTheme.typography.labelMedium)
+                TextButton(onClick = onCerrarSesion) { Text("Cerrar sesión") }
+            }
+        },
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = {
             SnackbarHost(snackbarHostState)
@@ -244,10 +289,18 @@ fun AppNavigation() {
             }
 
 
+            // NUBE: órdenes remotas asignadas al técnico autenticado
             composable("nube") {
-                PantallaOrdenesRemotas()
+                PantallaOrdenesRemotas(
+                    usuarioId = usuarioId,
+                    onAbrirCotizador = { navegar("cotizador") }
+                )
             }
 
+            // COTIZADOR: segunda API externa, independiente de MockAPI
+            composable("cotizador") {
+                PantallaCotizador()
+            }
 
             // REGISTRAR: mantenimiento asociado a un equipo
             composable("registrar") {
