@@ -55,6 +55,11 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
 
+    // Comunicación con APIs REST
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+
+
 // Procesador de anotaciones de Room
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)

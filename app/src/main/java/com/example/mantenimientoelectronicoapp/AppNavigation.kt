@@ -29,6 +29,7 @@ import com.example.mantenimientoelectronicoapp.screens.PantallaRegistrarMantenim
 import com.example.mantenimientoelectronicoapp.screens.PantallaSolicitudes
 import com.example.mantenimientoelectronicoapp.viewmodel.MantenimientoViewModel
 import kotlinx.coroutines.launch
+import com.example.mantenimientoelectronicoapp.screens.PantallaOrdenesRemotas
 
 private data class Destino(
     val ruta: String,
@@ -40,7 +41,8 @@ private val destinos = listOf(
     Destino("inicio", "Inicio", "⌂"),
     Destino("solicitudes", "Solicitudes", "☷"),
     Destino("equipos", "Equipos", "▣"),
-    Destino("registrar", "Registrar", "+")
+    Destino("registrar", "Registrar", "+"),
+    Destino("nube", "Nube", "☁")
 )
 
 @Composable
@@ -239,6 +241,11 @@ fun AppNavigation() {
                         mantenimientoViewModel.eliminarEquipoConHistorial(equipoId)
                     }
                 )
+            }
+
+
+            composable("nube") {
+                PantallaOrdenesRemotas()
             }
 
 
