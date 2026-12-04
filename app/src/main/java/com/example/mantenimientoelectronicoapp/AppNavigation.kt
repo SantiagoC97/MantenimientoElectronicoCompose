@@ -1,4 +1,3 @@
-
 package com.example.mantenimientoelectronicoapp
 
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +33,7 @@ import com.example.mantenimientoelectronicoapp.screens.PantallaEquipos
 import com.example.mantenimientoelectronicoapp.screens.PantallaInicio
 import com.example.mantenimientoelectronicoapp.screens.PantallaLogin
 import com.example.mantenimientoelectronicoapp.screens.PantallaOrdenesRemotas
+import com.example.mantenimientoelectronicoapp.screens.PantallaEvidencias
 import com.example.mantenimientoelectronicoapp.screens.PantallaCotizador
 import com.example.mantenimientoelectronicoapp.screens.PantallaRegistrarMantenimiento
 import com.example.mantenimientoelectronicoapp.screens.PantallaSolicitudes
@@ -52,7 +52,8 @@ private val destinos = listOf(
     Destino("solicitudes", "Solicitudes", "☷"),
     Destino("equipos", "Equipos", "▣"),
     Destino("registrar", "Registrar", "+"),
-    Destino("nube", "Nube", "☁")
+    Destino("nube", "Nube", "☁"),
+    Destino("evidencias", "Fotos", "📷")
 )
 
 @Composable
@@ -300,6 +301,11 @@ private fun ContenidoAutenticado(
             // COTIZADOR: segunda API externa, independiente de MockAPI
             composable("cotizador") {
                 PantallaCotizador()
+            }
+
+            // EVIDENCIAS: acelerómetro y fotografías locales persistentes
+            composable("evidencias") {
+                PantallaEvidencias(equipos = equipos, mantenimientos = mantenimientos)
             }
 
             // REGISTRAR: mantenimiento asociado a un equipo
